@@ -24,7 +24,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Extract YappiGram source
         run: |
@@ -40,11 +40,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          if [ -f "$PROJECT_DIR/package-lock.json" ]; then
-            npm ci --prefix "$PROJECT_DIR" --no-audit --no-fund
-          else
-            npm install --prefix "$PROJECT_DIR" --no-audit --no-fund
-          fi
+          npm install --prefix "$PROJECT_DIR" --no-audit --no-fund
 
       - name: Build website
         run: npm run --prefix "$PROJECT_DIR" build -- --base=/YappiGram/
