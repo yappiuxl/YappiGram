@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS conversations(id INTEGER PRIMARY KEY AUTOINCREMENT, t
 CREATE TABLE IF NOT EXISTS members(conversation_id INTEGER NOT NULL, user_id INTEGER NOT NULL, PRIMARY KEY(conversation_id,user_id));
 CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY AUTOINCREMENT, conversation_id INTEGER NOT NULL, sender_id INTEGER NOT NULL, body TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 `);
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '2mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 const sign = u => jwt.sign({ id: u.id, username: u.username }, SECRET, { expiresIn: '30d' });
 function auth(req,res,next) {
@@ -112,7 +112,7 @@ io.on('connection',socket=>{
   });
   socket.on('message',data=>{
     const id=Number(data && data.chatId), body=String(data && data.body || '').trim();
-    if(!body || body.length>4000 || !db.prepare('SELECT 1 FROM members WHERE conversation_id=? AND user_id=?').get(id,socket.user.id)) return;
+    if(!body || body.length>1500000 || !db.prepare('SELECT 1 FROM members WHERE conversation_id=? AND user_id=?').get(id,socket.user.id)) return;
     const r=db.prepare('INSERT INTO messages(conversation_id,sender_id,body) VALUES(?,?,?)').run(id,socket.user.id,body);
     const msg=db.prepare('SELECT m.id,m.body,m.created_at,u.username,m.sender_id FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.id=?').get(r.lastInsertRowid);
     io.to('chat:'+id).emit('message', {chatId:id,message:msg});
